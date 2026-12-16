@@ -8,7 +8,7 @@ import { isIP } from "node:net";
  */
 
 const SITEVERIFY_URL = "https://challenges.cloudflare.com/turnstile/v0/siteverify";
-const TIMEOUT_MS = 5000;
+const TIMEOUT_MS = 8000;
 export const MAX_CAPTCHA_TOKEN_LENGTH = 2048;
 
 export function isCaptchaEnabled(env: Record<string, string | undefined> = process.env): boolean {
