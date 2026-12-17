@@ -38,7 +38,7 @@ export function LiveStatus({ state, syncing, onRefresh, refreshLabel }: LiveStat
         onClick={onRefresh}
         disabled={syncing}
         aria-label={refreshLabel}
-        className="inline-flex h-10 items-center gap-1.5 rounded-control px-3 text-sm font-medium text-muted hover:bg-surface-2 hover:text-fg disabled:opacity-60"
+        className="inline-flex h-10 pointer-coarse:h-11 items-center gap-1.5 rounded-control px-3 text-sm font-medium text-muted hover:bg-surface-2 hover:text-fg disabled:opacity-60"
       >
         <RefreshCw aria-hidden="true" className={cn("size-4", syncing && "motion-safe:animate-spin")} />
         <span className="hidden sm:inline">Atualizar</span>

@@ -162,7 +162,7 @@ export function MenuView({ slug, categories }: MenuViewProps) {
                     goTo(category.id);
                   }}
                   className={cn(
-                    "inline-flex h-10 shrink-0 items-center rounded-control px-4 text-sm font-medium transition-colors",
+                    "inline-flex h-10 pointer-coarse:h-11 shrink-0 items-center rounded-control px-4 text-sm font-medium transition-colors",
                     active
                       ? "bg-accent text-accent-fg"
                       : "text-muted hover:bg-surface-2 hover:text-fg",

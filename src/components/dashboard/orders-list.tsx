@@ -136,7 +136,7 @@ export function StatusCounters({
   const total = ORDER_STATUSES.reduce((sum, status) => sum + counts[status], 0);
   const link = (status: OrderFilters["status"]) =>
     `/app/${slug}/pedidos?${ordersQuery(period, { ...filters, status })}`;
-  const chip = "inline-flex min-h-9 items-center gap-2 rounded-control border px-3 py-1.5 text-sm transition-colors";
+  const chip = "inline-flex min-h-9 pointer-coarse:min-h-11 items-center gap-2 rounded-control border px-3 py-1.5 text-sm transition-colors";
   const items: { key: OrderFilters["status"]; label: string; count: number }[] = [
     { key: "ALL", label: "Todos", count: total },
     ...ORDER_STATUSES.map((status) => ({ key: status, label: TAB_LABELS[status], count: counts[status] })),
