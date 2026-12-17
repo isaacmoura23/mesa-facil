@@ -112,6 +112,7 @@ export async function submitPublicOrder(
 
   const captcha = await verifyCaptcha(o.captchaToken, ctx.ip);
   if (!captcha.ok) {
+    log("captcha", `reason=${captcha.reason} source=${ctx.source} slug=${slug}`);
     return { status: "captcha", reason: captcha.reason, message: CAPTCHA_MESSAGES[captcha.reason] };
   }
   const email = o.customer.email?.trim();
