@@ -1,7 +1,7 @@
 import "server-only";
 import { publicImageUrl } from "@/lib/storage";
 import { beginOrderAttemptShared, getOrderLimiters } from "@/modules/orders-server/limits";
-import { submitPublicOrder, trackOrder } from "@/modules/orders-server/service";
+import { cancelOrder, submitPublicOrder, trackOrder } from "@/modules/orders-server/service";
 import { createOriginsCache, type OriginsCache } from "./cors";
 import { fetchMenuRaw, fetchQuoteRaw, fetchStorefrontOrigins } from "./data";
 import { createPublicApi, type PublicApi } from "./handlers";
@@ -45,6 +45,7 @@ function build(): Singleton {
     orders: {
       submit: (slug, input, meta) => submitPublicOrder(input, { slug, source: "api", ip: meta?.ip }),
       track: trackOrder,
+      cancel: cancelOrder,
       beginAttempt: beginOrderAttemptShared,
       trackLimiter: getOrderLimiters().track,
     },

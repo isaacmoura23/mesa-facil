@@ -145,6 +145,7 @@ export type ApiErrorCode =
   | "restaurant_not_found"
   | "order_not_found"
   | "order_rejected"
+  | "order_too_late_to_cancel"
   | "idempotency_conflict"
   | "origin_not_allowed"
   | "payload_too_large"

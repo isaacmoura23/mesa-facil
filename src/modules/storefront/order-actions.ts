@@ -11,8 +11,8 @@ import {
   type OrderErrorItem,
   type PaymentMethod,
 } from "@/modules/orders-server/schemas";
-import { submitPublicOrder, trackOrder } from "@/modules/orders-server/service";
-import type { TrackResult } from "@/modules/orders-server/tracking";
+import { cancelOrder, submitPublicOrder, trackOrder } from "@/modules/orders-server/service";
+import type { CancelOrderResult, TrackResult } from "@/modules/orders-server/tracking";
 import { clientIp } from "@/modules/public-api/rate-limit";
 import {
   cartQuoteInputSchema,
@@ -157,4 +157,18 @@ export async function trackOrderAction(slug: string, publicCode: string): Promis
   const limit = await checkTrackRateLimitShared(clientIp(await headers()), normalized);
   if (!limit.allowed) return { status: "rate_limited", retryAfterSeconds: limit.retryAfterSeconds };
   return trackOrder(normalized, publicCode);
+}
+
+export type CancelOrderActionResult = CancelOrderResult | { status: "rate_limited"; retryAfterSeconds: number };
+
+/** Cliente cancela o próprio pedido (botão "Cancelar pedido" na página de acompanhamento). */
+export async function cancelOrderAction(slug: string, publicCode: string): Promise<CancelOrderActionResult> {
+  const normalized = typeof slug === "string" ? normalizeSlug(slug) : null;
+  if (!normalized || !isPublicCode(publicCode) || !getPublicEnvStatus().ok) {
+    return { status: "not_found" };
+  }
+  const ip = clientIp(await headers());
+  const limit = await checkTrackRateLimitShared(ip, normalized);
+  if (!limit.allowed) return { status: "rate_limited", retryAfterSeconds: limit.retryAfterSeconds };
+  return cancelOrder(normalized, publicCode, "Cancelado pelo cliente");
 }

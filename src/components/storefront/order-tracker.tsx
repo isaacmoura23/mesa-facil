@@ -6,8 +6,9 @@ import { RefreshCw, WifiOff } from "lucide-react";
 import { Alert } from "@/components/ui/alert";
 import { Button, buttonStyles } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import type { TrackedOrder } from "@/modules/orders-server/tracking";
-import { trackOrderAction } from "@/modules/storefront/order-actions";
+import { cancelOrderAction, trackOrderAction } from "@/modules/storefront/order-actions";
 import { rememberOrder } from "@/modules/storefront/order-checkout";
 import {
   TERMINAL_STATUSES,
@@ -39,6 +40,9 @@ export function OrderTracker({ slug, publicCode, initial }: OrderTrackerProps) {
   const [checkedAt, setCheckedAt] = useState<string>(() => new Date().toISOString());
   const [refreshing, setRefreshing] = useState(false);
   const [gone, setGone] = useState(false);
+  const [cancelOpen, setCancelOpen] = useState(false);
+  const [cancelling, setCancelling] = useState(false);
+  const [cancelError, setCancelError] = useState<string | null>(null);
   const failuresRef = useRef(0);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const busy = useRef(false);
@@ -119,8 +123,31 @@ export function OrderTracker({ slug, publicCode, initial }: OrderTrackerProps) {
     setRefreshing(false);
   }
 
+  async function confirmCancel() {
+    setCancelling(true);
+    setCancelError(null);
+    try {
+      const result = await cancelOrderAction(slug, publicCode);
+      if (result.status === "ok") {
+        setCancelOpen(false);
+        await refresh();
+      } else if (result.status === "too_late") {
+        setCancelError("Não foi possível cancelar: o restaurante já começou a preparar o pedido.");
+        await refresh();
+      } else if (result.status === "not_found") {
+        setCancelOpen(false);
+        setGone(true);
+      } else {
+        setCancelError("Não foi possível cancelar agora. Tente novamente em instantes.");
+      }
+    } finally {
+      setCancelling(false);
+    }
+  }
+
   const menuHref = `/r/${encodeURIComponent(slug)}`;
   const failed = order.status === "REJECTED" || order.status === "CANCELLED";
+  const canSelfCancel = order.status === "RECEIVED";
 
   return (
     <div className="mx-auto max-w-3xl">
@@ -177,6 +204,11 @@ export function OrderTracker({ slug, publicCode, initial }: OrderTrackerProps) {
               Atualizar agora
             </Button>
           ) : null}
+          {canSelfCancel ? (
+            <Button variant="danger" onClick={() => setCancelOpen(true)}>
+              Cancelar pedido
+            </Button>
+          ) : null}
           <Link href={menuHref} className={buttonStyles({ variant: terminal ? "primary" : "secondary" })}>
             Voltar ao cardápio
           </Link>
@@ -185,6 +217,25 @@ export function OrderTracker({ slug, publicCode, initial }: OrderTrackerProps) {
       <p className="mt-6 text-xs text-muted">
         Guarde o endereço desta página: o código do pedido na URL é a única forma de acompanhá-lo.
       </p>
+
+      <ConfirmDialog
+        open={cancelOpen}
+        title="Cancelar este pedido?"
+        description={
+          cancelError ?? "Você só pode cancelar enquanto o restaurante ainda não aceitou o pedido. Essa ação não pode ser desfeita."
+        }
+        confirmLabel="Sim, cancelar"
+        cancelLabel="Voltar"
+        tone="danger"
+        pending={cancelling}
+        onConfirm={confirmCancel}
+        onClose={() => {
+          if (!cancelling) {
+            setCancelOpen(false);
+            setCancelError(null);
+          }
+        }}
+      />
     </div>
   );
 }
