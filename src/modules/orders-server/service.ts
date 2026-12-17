@@ -13,7 +13,7 @@ import {
   type OrderSubmission,
   type SubmitOrderResult,
 } from "./schemas";
-import { parseTrackedOrder, type TrackResult } from "./tracking";
+import { parseTrackedOrder, type CancelOrderResult, type TrackResult } from "./tracking";
 
 /**
  * Serviço de pedidos (SERVIDOR). Reutilizado pela Server Action da vitrine
@@ -247,6 +247,39 @@ export async function trackOrder(rawSlug: string, publicCode: string): Promise<T
     return { status: "ok", order };
   } catch (error) {
     log("track_order", error);
+    return { status: "error" };
+  }
+}
+
+/**
+ * Cancelamento pelo próprio cliente (RPC anon `cancel_public_order`). Só funciona
+ * enquanto o pedido ainda está em RECEIVED (a loja ainda não aceitou). Nunca lança.
+ */
+export async function cancelOrder(
+  rawSlug: string,
+  publicCode: string,
+  reason?: string | null,
+): Promise<CancelOrderResult> {
+  const slug = normalizeSlug(rawSlug);
+  if (!slug || !isPublicCode(publicCode)) return { status: "not_found" };
+  try {
+    const supabase = createPublicClient();
+    const { data, error } = await supabase.rpc("cancel_public_order", {
+      p_slug: slug,
+      p_public_code: publicCode,
+      p_reason: reason ?? null,
+    });
+    if (error) {
+      log("cancel_public_order", `${error.code ?? "?"} ${error.message}`);
+      return { status: "error" };
+    }
+    const raw = (Array.isArray(data) ? data[0] : data) as { ok?: boolean; error?: string } | null;
+    if (!raw) return { status: "error" };
+    if (raw.ok) return { status: "ok" };
+    if (raw.error === "too_late") return { status: "too_late" };
+    return { status: "not_found" };
+  } catch (error) {
+    log("cancel_public_order", error);
     return { status: "error" };
   }
 }

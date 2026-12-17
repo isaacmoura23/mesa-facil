@@ -27,12 +27,13 @@ import {
   type NormalizeMenuOptions,
 } from "./schemas";
 import {
+  cancelOrderBodySchema,
   createOrderBodySchema,
   idempotencyKeySchema,
   isPublicCode,
   type SubmitOrderResult,
 } from "@/modules/orders-server/schemas";
-import type { TrackResult } from "@/modules/orders-server/tracking";
+import type { CancelOrderResult, TrackResult } from "@/modules/orders-server/tracking";
 import type { ApiOrderCreated, Fulfillment } from "./types";
 
 /**
@@ -57,9 +58,11 @@ export type OrdersDeps = {
   submit(slug: string, input: unknown, meta?: { ip: string }): Promise<SubmitOrderResult>;
   /** Acompanhamento por código público (nunca lança). */
   track(slug: string, publicCode: string): Promise<TrackResult>;
+  /** Cliente cancela o próprio pedido (só enquanto RECEIVED; nunca lança). */
+  cancel(slug: string, publicCode: string, reason?: string): Promise<CancelOrderResult>;
   /** Abre uma tentativa sob o limite estrito (5 pedidos criados/10 min por IP+slug). */
   beginAttempt(ip: string, slug: string): OrderAttemptResult | Promise<OrderAttemptResult>;
-  /** Limite de consultas de acompanhamento por IP+slug. */
+  /** Limite de consultas de acompanhamento por IP+slug (reaproveitado pelo cancelamento). */
   trackLimiter: RateLimiter;
 };
 
@@ -85,6 +88,7 @@ const MENU_METHODS = ["GET", "OPTIONS"] as const;
 const QUOTE_METHODS = ["POST", "OPTIONS"] as const;
 const ORDER_METHODS = ["POST", "OPTIONS"] as const;
 const TRACK_METHODS = ["GET", "OPTIONS"] as const;
+const CANCEL_ORDER_METHODS = ["POST", "OPTIONS"] as const;
 
 export function createPublicApi(deps: PublicApiDeps) {
   const logError = deps.logError ?? ((scope, error) => console.error(`[public-api] ${scope}:`, error));
@@ -400,6 +404,81 @@ export function createPublicApi(deps: PublicApiDeps) {
     }
   }
 
+  /** POST .../orders/{publicCode}/cancel: o próprio cliente cancela (só enquanto RECEIVED). */
+  async function cancelOrder(request: Request, rawSlug: string, rawCode: string): Promise<Response> {
+    const guarded = await guard(request, rawSlug, deps.orders?.trackLimiter ?? null);
+    if (guarded.response) return guarded.response;
+    const { slug, corsHeaders } = guarded;
+    const orders = deps.orders;
+    if (!orders) {
+      logError("orders", new Error("dependências de pedido não configuradas"));
+      return internalError(corsHeaders);
+    }
+    let code: string;
+    try {
+      code = decodeURIComponent(rawCode).trim();
+    } catch {
+      return errorResponse("order_not_found", 404, { headers: corsHeaders });
+    }
+    if (!isPublicCode(code)) return errorResponse("order_not_found", 404, { headers: corsHeaders });
+
+    // Corpo opcional: {} ou {reason}. Sem Content-Type JSON ou vazio => sem motivo (usa o padrão do RPC).
+    let reason: string | undefined;
+    if (isJsonContentType(request.headers.get("content-type"))) {
+      let text: string;
+      try {
+        text = await readLimitedText(request, MAX_BODY_BYTES);
+      } catch (error) {
+        if (error instanceof BodyTooLargeError) {
+          return errorResponse("payload_too_large", 413, { headers: corsHeaders });
+        }
+        return errorResponse("invalid_request", 400, {
+          headers: corsHeaders,
+          message: "O corpo não é um JSON válido.",
+        });
+      }
+      if (text.trim().length > 0) {
+        let payload: unknown;
+        try {
+          payload = JSON.parse(text);
+        } catch {
+          return errorResponse("invalid_request", 400, {
+            headers: corsHeaders,
+            message: "O corpo não é um JSON válido.",
+          });
+        }
+        const parsed = cancelOrderBodySchema.safeParse(payload);
+        if (!parsed.success) {
+          return errorResponse("invalid_request", 400, {
+            headers: corsHeaders,
+            details: parsed.error.issues.slice(0, 5).map((issue) => ({
+              path: issue.path.join("."),
+              message: issue.message.slice(0, 200),
+            })),
+          });
+        }
+        reason = parsed.data.reason;
+      }
+    }
+
+    try {
+      const result = await orders.cancel(slug, code, reason);
+      switch (result.status) {
+        case "ok":
+          return jsonResponse({ data: { cancelled: true } }, { headers: { ...NO_STORE, ...corsHeaders } });
+        case "too_late":
+          return errorResponse("order_too_late_to_cancel", 409, { headers: corsHeaders });
+        case "not_found":
+          return errorResponse("order_not_found", 404, { headers: corsHeaders });
+        default:
+          return internalError(corsHeaders);
+      }
+    } catch (error) {
+      logError("cancel", error);
+      return internalError(corsHeaders);
+    }
+  }
+
   /** Preflight (OPTIONS) das duas rotas. */
   async function preflight(
     request: Request,
@@ -436,8 +515,10 @@ export function createPublicApi(deps: PublicApiDeps) {
     quote,
     createOrder,
     trackOrder,
+    cancelOrder,
     ordersPreflight: (request: Request, slug: string) => preflight(request, slug, ORDER_METHODS),
     trackPreflight: (request: Request, slug: string) => preflight(request, slug, TRACK_METHODS),
+    cancelOrderPreflight: (request: Request, slug: string) => preflight(request, slug, CANCEL_ORDER_METHODS),
     menuPreflight: (request: Request, slug: string) => preflight(request, slug, MENU_METHODS),
     quotePreflight: (request: Request, slug: string) => preflight(request, slug, QUOTE_METHODS),
   };

@@ -157,3 +157,10 @@ export type TrackResult =
   | { status: "ok"; order: TrackedOrder }
   | { status: "not_found" }
   | { status: "error" };
+
+/** Resultado de `cancel_public_order`: o cliente só cancela sozinho em RECEIVED. */
+export type CancelOrderResult =
+  | { status: "ok" }
+  | { status: "not_found" }
+  | { status: "too_late" }
+  | { status: "error" };
