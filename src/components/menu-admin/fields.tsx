@@ -66,7 +66,7 @@ export function TextAreaField({ label, hint, error, required, className, ...prop
         rows={3}
         className={cn(
           "block min-h-24 w-full rounded-control border bg-surface px-3 py-2.5 text-base text-fg placeholder:text-muted/80 transition-colors sm:text-sm",
-          "hover:border-line-strong disabled:cursor-not-allowed disabled:opacity-60",
+          "hover:border-line-strong disabled:cursor-not-allowed disabled:opacity-55",
           error ? "border-danger" : "border-line",
           className,
         )}

@@ -153,7 +153,7 @@ export function PermissionsDialog({ slug, member, readOnly, onClose }: Permissio
               ) : (
                 <span />
               )}
-              <Button onClick={onClose} disabled={pending}>
+              <Button variant="secondary" onClick={onClose} disabled={pending}>
                 Fechar
               </Button>
             </div>

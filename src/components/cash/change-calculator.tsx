@@ -85,7 +85,7 @@ export function ChangeCalculator({ onClose }: { onClose: () => void }) {
         >
           Limpar
         </Button>
-        <Button onClick={onClose}>Fechar</Button>
+        <Button variant="secondary" onClick={onClose}>Fechar</Button>
       </div>
     </div>
   );

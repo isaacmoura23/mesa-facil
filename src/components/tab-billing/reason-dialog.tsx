@@ -121,7 +121,7 @@ export function ReasonDialog({
             onChange={(event) => setText(event.target.value)}
             disabled={pending}
             aria-describedby={countId}
-            className="block w-full resize-y rounded-control border border-line bg-surface px-3 py-2 text-base text-fg hover:border-line-strong disabled:opacity-60 sm:text-sm"
+            className="block w-full resize-y rounded-control border border-line bg-surface px-3 py-2 text-base text-fg hover:border-line-strong disabled:opacity-55 sm:text-sm"
           />
           <p id={countId} className="text-xs text-muted" aria-live="polite">
             {length < minLength

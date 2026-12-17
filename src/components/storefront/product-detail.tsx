@@ -301,7 +301,7 @@ export function ProductDetail({ slug, product }: ProductDetailProps) {
           maxLength={MAX_NOTES}
           rows={3}
           disabled={!orderable}
-          className="mt-2 block w-full resize-y rounded-control border border-line bg-surface px-3 py-2.5 text-base text-fg hover:border-line-strong disabled:opacity-60 sm:text-sm"
+          className="mt-2 block w-full resize-y rounded-control border border-line bg-surface px-3 py-2.5 text-base text-fg hover:border-line-strong disabled:opacity-55 sm:text-sm"
         />
         <p className="mt-1 text-right text-xs text-muted" aria-hidden="true">
           {notes.length}/{MAX_NOTES}

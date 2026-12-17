@@ -242,7 +242,7 @@ export function ProductConfig({ product, onBack, onAdd }: ProductConfigProps) {
             rows={2}
             placeholder="Ex.: sem cebola, ponto da carne"
             disabled={!orderable}
-            className="mt-2 block w-full resize-y rounded-control border border-line bg-surface px-3 py-2.5 text-base text-fg hover:border-line-strong disabled:opacity-60 sm:text-sm"
+            className="mt-2 block w-full resize-y rounded-control border border-line bg-surface px-3 py-2.5 text-base text-fg hover:border-line-strong disabled:opacity-55 sm:text-sm"
           />
         </div>
       </div>
