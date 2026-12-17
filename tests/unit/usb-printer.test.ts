@@ -147,4 +147,34 @@ describe("usb-printer", () => {
     installFakeUsb(device);
     expect(await hasAuthorizedPrinter()).toBe(true);
   });
+
+  it("pairPrinter ajusta a largura do papel quando o nome da impressora diz '58mm'", async () => {
+    const device = makeFakeDevice({ productName: "POS-58 Printer" });
+    installFakeUsb(null, device);
+    const { pairPrinter } = await import("@/modules/printing/usb-printer");
+    const { getPaperWidthSnapshot } = await import("@/modules/printing/paper-width");
+
+    await pairPrinter();
+    expect(getPaperWidthSnapshot()).toBe("58");
+  });
+
+  it("pairPrinter ajusta a largura do papel quando o nome da impressora diz '80mm'", async () => {
+    const device = makeFakeDevice({ manufacturerName: "Generic 80mm Thermal" });
+    installFakeUsb(null, device);
+    const { pairPrinter } = await import("@/modules/printing/usb-printer");
+    const { getPaperWidthSnapshot } = await import("@/modules/printing/paper-width");
+
+    await pairPrinter();
+    expect(getPaperWidthSnapshot()).toBe("80");
+  });
+
+  it("pairPrinter não mexe na largura do papel quando o nome não diz nada (ex.: só o modelo)", async () => {
+    const device = makeFakeDevice({ productName: "POS-5890C" });
+    installFakeUsb(null, device);
+    const { pairPrinter } = await import("@/modules/printing/usb-printer");
+    const { getPaperWidthSnapshot } = await import("@/modules/printing/paper-width");
+
+    await pairPrinter();
+    expect(getPaperWidthSnapshot()).toBe("80"); // padrão, sem pista: fica como estava
+  });
 });

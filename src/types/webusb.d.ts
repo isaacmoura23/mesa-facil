@@ -45,6 +45,8 @@ interface USBOutTransferResult {
 interface USBDevice {
   vendorId: number;
   productId: number;
+  productName?: string;
+  manufacturerName?: string;
   configuration: USBConfiguration | null;
   configurations: USBConfiguration[];
   open(): Promise<void>;

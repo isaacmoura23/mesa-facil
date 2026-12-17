@@ -1,5 +1,8 @@
 "use client";
 
+import { setPaperWidth } from "./paper-width";
+import type { PaperWidth } from "./types";
+
 /**
  * Impressão térmica direta via WebUSB: sem diálogo de impressão do navegador,
  * sem driver de SO. O navegador precisa suportar WebUSB (Chrome/Edge desktop)
@@ -59,6 +62,20 @@ export async function hasAuthorizedPrinter(): Promise<boolean> {
   return (await findAuthorizedDevice()) != null;
 }
 
+/**
+ * Adivinha a largura do papel pelo nome que a própria impressora informa via USB
+ * (ex.: "POS-5890C" não diz, mas muitos clones relatam algo como "POS-58" ou
+ * "Printer 80mm"). Só atualiza a preferência quando o nome é inequívoco.
+ */
+function detectPaperWidthHint(device: USBDevice): PaperWidth | null {
+  const text = `${device.productName ?? ""} ${device.manufacturerName ?? ""}`.toLowerCase();
+  const is58 = /\b58\b/.test(text);
+  const is80 = /\b80\b/.test(text);
+  if (is58 && !is80) return "58";
+  if (is80 && !is58) return "80";
+  return null;
+}
+
 /** Abre o seletor nativo do navegador para o usuário escolher a impressora USB. */
 export async function pairPrinter(): Promise<void> {
   if (!isUsbPrintingSupported()) throw new Error("Este navegador não suporta impressão direta via USB (WebUSB).");
@@ -71,6 +88,8 @@ export async function pairPrinter(): Promise<void> {
     device = await navigator.usb!.requestDevice({ filters: [] });
   }
   writeStored(device);
+  const widthHint = detectPaperWidthHint(device);
+  if (widthHint) setPaperWidth(widthHint);
 }
 
 function findBulkOutEndpoint(device: USBDevice): { interfaceNumber: number; endpointNumber: number } {
