@@ -13,8 +13,10 @@ import {
   subscribePaperWidth,
 } from "@/modules/printing/paper-width";
 import { markPrintJob, requestTabPrint } from "@/modules/printing/rpc";
+import { buildBillTicketBytes } from "@/modules/printing/bill-ticket-text";
 import { dispatchCount, recordDispatch } from "@/modules/printing/session-log";
 import { PAPER_WIDTHS, type PaperWidth } from "@/modules/printing/types";
+import { hasAuthorizedPrinter, isUsbPrintingSupported, pairPrinter, printRawToUsb } from "@/modules/printing/usb-printer";
 import { BillDocument } from "./bill-document";
 import { PrintStyles } from "./print-styles";
 import { Segmented } from "./segmented";
@@ -52,16 +54,39 @@ export function BillPrintDialog({ tabId, documentType, placeLabel, onClose }: Bi
   const [sent, setSent] = useState(() => dispatchCount(logKey));
   const printedJobRef = useRef<string | null>(null);
   const label = BILL_DOCUMENT_LABELS[documentType];
+  const [method, setMethod] = useState<"browser" | "usb">("browser");
+  const [usbSupported, setUsbSupported] = useState(false);
+  const [usbPaired, setUsbPaired] = useState(false);
 
   useEffect(() => {
     const dialog = dialogRef.current;
     if (dialog && !dialog.open) dialog.showModal();
   }, []);
 
+  useEffect(() => {
+    if (!isUsbPrintingSupported()) return;
+    let cancelled = false;
+    hasAuthorizedPrinter()
+      .then((paired) => {
+        if (cancelled) return;
+        setUsbSupported(true);
+        setUsbPaired(paired);
+      })
+      .catch(() => {
+        if (cancelled) return;
+        setUsbSupported(true);
+        setUsbPaired(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
   const busy = phase === "requesting" || phase === "printing";
 
   async function send() {
     if (busy) return;
+    setMethod("browser");
     setPhase("requesting");
     setError(null);
     setWarning(null);
@@ -75,9 +100,45 @@ export function BillPrintDialog({ tabId, documentType, placeLabel, onClose }: Bi
     }
   }
 
+  /** Imprime direto na impressora térmica USB pareada, sem abrir o diálogo do navegador. */
+  async function sendUsb() {
+    if (busy) return;
+    setMethod("usb");
+    setPhase("requesting");
+    setError(null);
+    setWarning(null);
+    let jobId: string | null = null;
+    try {
+      if (!(await hasAuthorizedPrinter())) await pairPrinter();
+      setUsbPaired(true);
+      const result = await requestTabPrint(supabase, tabId, documentType);
+      jobId = result.job_id;
+      const copy = sent + 1;
+      setJob({ id: result.job_id, payload: result.payload, copy });
+      setPhase("printing");
+      const bytes = buildBillTicketBytes(result.payload, width, copy);
+      await printRawToUsb(bytes);
+      await markPrintJob(supabase, result.job_id, "DISPATCHED");
+      setSent(recordDispatch(logKey));
+      setPhase("opened");
+    } catch (cause) {
+      const message = cause instanceof Error ? cause.message : "Não foi possível imprimir via USB.";
+      if (jobId) {
+        try {
+          await markPrintJob(supabase, jobId, "FAILED");
+        } catch {
+          // já mostramos o erro principal; o status no servidor fica sem fechamento.
+        }
+      }
+      setError(message);
+      setPhase("failed");
+    }
+  }
+
   // Com o documento já renderizado, abre o diálogo do navegador e registra o resultado.
+  // (o fluxo USB direto cuida da própria impressão em `sendUsb`, sem passar por aqui.)
   useEffect(() => {
-    if (phase !== "printing" || !job) return;
+    if (phase !== "printing" || !job || method !== "browser") return;
     let frame = 0;
     frame = requestAnimationFrame(() => {
       frame = requestAnimationFrame(() => {
@@ -108,7 +169,7 @@ export function BillPrintDialog({ tabId, documentType, placeLabel, onClose }: Bi
       });
     });
     return () => cancelAnimationFrame(frame);
-  }, [phase, job, supabase, logKey]);
+  }, [phase, job, method, supabase, logKey]);
 
   const widthOptions = PAPER_WIDTHS.map((value) => ({ value, label: WIDTH_LABELS[value] }));
   const again = sent > 0 || phase === "opened" || phase === "failed";
@@ -155,12 +216,20 @@ export function BillPrintDialog({ tabId, documentType, placeLabel, onClose }: Bi
           />
 
           <div role="status" aria-live="polite" className="min-h-6 text-sm">
-            {phase === "requesting" ? <p className="text-muted">Registrando o pedido de impressão...</p> : null}
-            {phase === "printing" ? <p className="text-muted">Abrindo o diálogo de impressão...</p> : null}
-            {phase === "opened" ? (
+            {phase === "requesting" ? (
+              <p className="text-muted">
+                {method === "usb" && !usbPaired ? "Aguardando você escolher a impressora USB..." : "Registrando o pedido de impressão..."}
+              </p>
+            ) : null}
+            {phase === "printing" && method === "browser" ? <p className="text-muted">Abrindo o diálogo de impressão...</p> : null}
+            {phase === "printing" && method === "usb" ? <p className="text-muted">Enviando para a impressora USB...</p> : null}
+            {phase === "opened" && method === "browser" ? (
               <p className="font-medium text-accent-soft-fg">
                 Enviado para impressão: o diálogo de impressão foi aberto. Confira o papel na impressora.
               </p>
+            ) : null}
+            {phase === "opened" && method === "usb" ? (
+              <p className="font-medium text-accent-soft-fg">Impresso direto na impressora USB. Confira o papel.</p>
             ) : null}
             {warning ? <p className="mt-1 text-warning-soft-fg">{warning}</p> : null}
           </div>
@@ -190,17 +259,35 @@ export function BillPrintDialog({ tabId, documentType, placeLabel, onClose }: Bi
                 aberto.
               </p>
               <p>Este documento não é nota fiscal. Reimprimir cria um novo pedido de impressão com os valores atuais.</p>
+              {usbSupported ? (
+                <p>
+                  Impressão direta por USB: no primeiro uso, o navegador pede para escolher a impressora térmica; depois
+                  disso ela imprime sozinha a cada clique, sem abrir diálogo nenhum.
+                </p>
+              ) : null}
             </div>
           </details>
 
-          <footer className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+          <footer className="flex flex-col-reverse gap-2 sm:flex-row sm:items-center sm:justify-end">
             <Button variant="secondary" size="lg" onClick={onClose} disabled={busy}>
               Fechar
             </Button>
-            <Button size="lg" onClick={() => void send()} loading={busy}>
-              <Printer aria-hidden="true" className="size-4" />
-              {again ? "Reimprimir" : "Enviar para impressão"}
-            </Button>
+            {usbSupported ? (
+              <>
+                <Button variant="secondary" size="lg" onClick={() => void send()} disabled={busy}>
+                  Abrir diálogo do navegador
+                </Button>
+                <Button size="lg" onClick={() => void sendUsb()} loading={busy && method === "usb"} disabled={busy && method !== "usb"}>
+                  <Printer aria-hidden="true" className="size-4" />
+                  {again ? "Reimprimir" : usbPaired ? "Imprimir" : "Parear e imprimir"}
+                </Button>
+              </>
+            ) : (
+              <Button size="lg" onClick={() => void send()} loading={busy}>
+                <Printer aria-hidden="true" className="size-4" />
+                {again ? "Reimprimir" : "Enviar para impressão"}
+              </Button>
+            )}
           </footer>
         </div>
       </dialog>
