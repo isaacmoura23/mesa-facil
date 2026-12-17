@@ -4,7 +4,7 @@ import { cn } from "@/lib/utils/cn";
 export function inputStyles(invalid?: boolean, className?: string): string {
   return cn(
     "block h-11 w-full rounded-control border bg-surface px-3 text-base text-fg placeholder:text-muted/80 transition-colors sm:text-sm",
-    "hover:border-line-strong disabled:cursor-not-allowed disabled:opacity-60",
+    "hover:border-line-strong disabled:cursor-not-allowed disabled:opacity-55",
     invalid ? "border-danger" : "border-line",
     className,
   );

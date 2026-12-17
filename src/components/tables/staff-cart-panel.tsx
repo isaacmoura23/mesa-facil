@@ -54,7 +54,7 @@ export function StaffCartPanel({
             type="button"
             onClick={onClear}
             disabled={sending}
-            className="inline-flex h-10 pointer-coarse:h-11 items-center rounded-control px-2 text-sm font-medium text-muted hover:bg-surface-2 hover:text-fg disabled:opacity-50"
+            className="inline-flex h-10 pointer-coarse:h-11 items-center rounded-control px-2 text-sm font-medium text-muted hover:bg-surface-2 hover:text-fg disabled:opacity-55"
           >
             Limpar
           </button>
@@ -96,7 +96,7 @@ export function StaffCartPanel({
                     onClick={() => onRemove(line.id)}
                     disabled={sending}
                     aria-label={`Remover ${line.snapshot.name} do pedido`}
-                    className="flex size-10 pointer-coarse:size-11 items-center justify-center rounded-control text-muted hover:bg-danger-soft hover:text-danger-soft-fg disabled:opacity-50"
+                    className="flex size-10 pointer-coarse:size-11 items-center justify-center rounded-control text-muted hover:bg-danger-soft hover:text-danger-soft-fg disabled:opacity-55"
                   >
                     <Trash2 aria-hidden="true" className="size-4" />
                   </button>

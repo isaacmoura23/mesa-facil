@@ -85,7 +85,7 @@ export function ProductImageField({
               {hasImage ? "Trocar imagem" : "Escolher imagem"}
             </Button>
             {hasImage ? (
-              <Button variant="ghost" size="sm" disabled={disabled} onClick={handleRemove}>
+              <Button variant="dangerGhost" size="sm" disabled={disabled} onClick={handleRemove}>
                 <Trash2 aria-hidden="true" className="size-4" />
                 Remover
               </Button>

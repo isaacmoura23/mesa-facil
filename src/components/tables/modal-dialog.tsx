@@ -74,7 +74,7 @@ export function ModalDialog({
               onClick={onClose}
               disabled={locked}
               aria-label="Fechar"
-              className="-mr-2 -mt-1 flex size-11 shrink-0 items-center justify-center rounded-control text-muted hover:bg-surface-2 hover:text-fg disabled:opacity-50"
+              className="-mr-2 -mt-1 flex size-11 shrink-0 items-center justify-center rounded-control text-muted hover:bg-surface-2 hover:text-fg disabled:opacity-55"
             >
               <X aria-hidden="true" className="size-5" />
             </button>

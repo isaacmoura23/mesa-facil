@@ -27,7 +27,7 @@ export function QuantityStepper({
   className,
 }: QuantityStepperProps) {
   const btn = cn(
-    "flex items-center justify-center rounded-control text-fg transition-colors hover:bg-surface-2 disabled:pointer-events-none disabled:opacity-40",
+    "flex items-center justify-center rounded-control text-fg transition-colors hover:bg-surface-2 disabled:pointer-events-none disabled:opacity-55",
     size === "md" ? "size-11" : "size-9 pointer-coarse:size-11",
   );
   return (

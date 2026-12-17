@@ -203,7 +203,7 @@ export function MembersPanel({ slug, restaurantName, members, currentUserId }: M
                         <Button size="sm" variant="secondary" onClick={() => setRoleFor(member.membership_id)} disabled={busy}>
                           Função
                         </Button>
-                        <Button size="sm" variant="ghost" onClick={() => revoke(member)} loading={busy} className="text-danger hover:bg-danger-soft">
+                        <Button size="sm" variant="dangerGhost" onClick={() => revoke(member)} loading={busy}>
                           {busy ? null : <UserMinus aria-hidden="true" className="size-4" />}
                           Revogar
                         </Button>

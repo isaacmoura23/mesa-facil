@@ -36,7 +36,7 @@ export function ConnectionIndicator({
         type="button"
         onClick={onRefresh}
         disabled={syncing}
-        className="inline-flex h-9 pointer-coarse:h-11 items-center gap-1.5 rounded-control px-2.5 text-sm font-medium text-muted hover:bg-surface-2 hover:text-fg disabled:opacity-60"
+        className="inline-flex h-9 pointer-coarse:h-11 items-center gap-1.5 rounded-control px-2.5 text-sm font-medium text-muted hover:bg-surface-2 hover:text-fg disabled:opacity-55"
         aria-label="Atualizar pedidos agora"
       >
         <RefreshCw aria-hidden="true" className={cn("size-4", syncing && "motion-safe:animate-spin")} />

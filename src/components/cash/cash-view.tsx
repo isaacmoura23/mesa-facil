@@ -238,7 +238,7 @@ export function CashView({ restaurantId, restaurantName, userId, canOperate, can
                       </>
                     ) : null}
                     {mine && canOperate ? (
-                      <Button size="sm" variant="ghost" onClick={() => void act(() => cash.decideWithdrawal(supabase, request.id, "CANCEL", null), "Pedido cancelado")}>Cancelar pedido</Button>
+                      <Button size="sm" variant="dangerGhost" onClick={() => void act(() => cash.decideWithdrawal(supabase, request.id, "CANCEL", null), "Pedido cancelado")}>Cancelar pedido</Button>
                     ) : null}
                   </div>
                 </li>
@@ -313,7 +313,7 @@ export function CashView({ restaurantId, restaurantName, userId, canOperate, can
                     {m.direction === "IN" ? "+" : "−"}{formatMoney(m.amount_cents)}
                   </p>
                   {canApprove && (REVERSIBLE.includes(m.kind) || m.pending_refund) && !m.reversed ? (
-                    <Button size="sm" variant="ghost" onClick={() => setDialog({ reverse: m })}>Estornar</Button>
+                    <Button size="sm" variant="dangerGhost" onClick={() => setDialog({ reverse: m })}>Estornar</Button>
                   ) : null}
                 </div>
               </li>

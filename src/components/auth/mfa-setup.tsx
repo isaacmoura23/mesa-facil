@@ -138,7 +138,7 @@ export function MfaSetup({ verified, unverifiedIds, aal2, next }: Props) {
                 <Badge tone="accent">Ativo</Badge>
                 <Button
                   type="button"
-                  variant="secondary"
+                  variant="dangerGhost"
                   size="sm"
                   disabled={busy || !aal2}
                   title={aal2 ? undefined : "Confirme um código do aplicativo nesta sessão para poder remover."}
