@@ -11,17 +11,19 @@
 --     not_found   pedido inexistente (ou restaurante inativo, ou código mal formado)
 --     too_late    pedido já não está mais em RECEIVED (não pode mais cancelar sozinho)
 --
--- Permissões: hoje só "manager" tem orders.cancel, o que deixa o próprio Dono
---   e o Caixa (quem de fato atende o balcão no dia a dia) sem o botão
---   "Cancelar pedido"/"Cancelar preparo" no painel. Alinha com o restante da
---   matriz do Caixa (que já tem orders.accept/reject/update_status).
+-- Permissões: hoje só "manager" tem orders.cancel, o que deixa o Caixa (quem
+--   de fato atende o balcão no dia a dia) sem o botão "Cancelar pedido" no
+--   painel. Alinha com o restante da matriz do Caixa (que já tem
+--   orders.accept/reject/update_status). NÃO inclui "owner": orders.cancel é
+--   operacional, e o próprio banco proíbe conceder permissão operacional ao
+--   papel owner (trigger role_permissions_guard + has_permission em
+--   0004_permissions_catalog.sql) — separação de papéis deliberada.
 -- =============================================================================
 
 insert into public.role_permissions (role, permission_key)
-select r, 'orders.cancel'
-from unnest(array['owner', 'cashier']::public.restaurant_role[]) as r
+select 'cashier', 'orders.cancel'
 where not exists (
-  select 1 from public.role_permissions rp where rp.role = r and rp.permission_key = 'orders.cancel'
+  select 1 from public.role_permissions rp where rp.role = 'cashier' and rp.permission_key = 'orders.cancel'
 );
 
 -- ---------------------------------------------------------------------------
