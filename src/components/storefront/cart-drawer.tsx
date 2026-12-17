@@ -120,7 +120,7 @@ export function CartDrawer() {
                       <button
                         type="button"
                         onClick={() => cart.removeLine(line.id)}
-                        className="inline-flex h-9 items-center gap-1.5 rounded-control px-2 text-sm font-medium text-danger hover:bg-danger-soft"
+                        className="inline-flex h-9 pointer-coarse:h-11 items-center gap-1.5 rounded-control px-2 text-sm font-medium text-danger hover:bg-danger-soft"
                       >
                         <Trash2 aria-hidden="true" className="size-4" />
                         Remover

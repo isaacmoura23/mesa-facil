@@ -17,6 +17,7 @@ import { TAB_STATUS_LABELS, type TabSummary, type TablesPermissions } from "@/mo
 import { useNow } from "@/modules/tables/use-now";
 import { useTablesFeed } from "@/modules/tables/use-tables-feed";
 import { LiveStatus } from "./live-status";
+import { FilterChip } from "@/components/ui/filter-chip";
 
 type View = "OPEN" | "ENDED";
 
@@ -105,8 +106,8 @@ export function TabsBoard({ slug, restaurantId, permissions }: TabsBoardProps) {
         <>
           <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div role="group" aria-label="Situação" className="flex gap-2">
-              <ViewChip active={view === "OPEN"} onClick={() => setView("OPEN")} label="Abertas" count={open.length} />
-              <ViewChip active={view === "ENDED"} onClick={() => setView("ENDED")} label="Encerradas hoje" count={ended.length} />
+              <FilterChip active={view === "OPEN"} onClick={() => setView("OPEN")} label="Abertas" count={open.length} />
+              <FilterChip active={view === "ENDED"} onClick={() => setView("ENDED")} label="Encerradas hoje" count={ended.length} />
             </div>
             <div className="relative sm:w-72">
               <Search aria-hidden="true" className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted" />
@@ -194,29 +195,3 @@ function TabRow({ tab, now, href }: { tab: TabSummary; now: number; href: string
   );
 }
 
-function ViewChip({
-  active,
-  label,
-  count,
-  onClick,
-}: {
-  active: boolean;
-  label: string;
-  count: number;
-  onClick: () => void;
-}) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      aria-pressed={active}
-      className={cn(
-        "inline-flex h-11 items-center gap-2 rounded-full border px-4 text-sm font-medium transition-colors",
-        active ? "border-accent bg-accent-soft text-accent-soft-fg" : "border-line bg-surface text-fg hover:bg-surface-2",
-      )}
-    >
-      {label}
-      <span className="tabular-nums text-muted">{count}</span>
-    </button>
-  );
-}

@@ -9,7 +9,6 @@ import { Button, buttonStyles } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { PageHeader } from "@/components/ui/page-header";
 import { Skeleton } from "@/components/ui/skeleton";
-import { cn } from "@/lib/utils/cn";
 import { formatMoney } from "@/modules/operations/format";
 import {
   TABLE_STATUSES,
@@ -25,6 +24,7 @@ import { useTablesFeed } from "@/modules/tables/use-tables-feed";
 import { LiveStatus } from "./live-status";
 import { OpenTabDialog, type OpenTabTarget } from "./open-tab-dialog";
 import { TableCard } from "./table-card";
+import { FilterChip } from "@/components/ui/filter-chip";
 
 type Filter = "ALL" | TableStatus;
 
@@ -236,33 +236,6 @@ export function TablesBoard({ slug, restaurantId, permissions }: TablesBoardProp
         onSubmit={(input) => void submitOpen(input)}
       />
     </div>
-  );
-}
-
-function FilterChip({
-  active,
-  label,
-  count,
-  onClick,
-}: {
-  active: boolean;
-  label: string;
-  count: number;
-  onClick: () => void;
-}) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      aria-pressed={active}
-      className={cn(
-        "inline-flex h-11 shrink-0 items-center gap-2 rounded-full border px-4 text-sm font-medium transition-colors",
-        active ? "border-accent bg-accent-soft text-accent-soft-fg" : "border-line bg-surface text-fg hover:bg-surface-2",
-      )}
-    >
-      {label}
-      <span className="tabular-nums text-muted">{count}</span>
-    </button>
   );
 }
 

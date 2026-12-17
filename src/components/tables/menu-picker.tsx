@@ -13,6 +13,7 @@ import { cn } from "@/lib/utils/cn";
 import { normalizeText } from "@/modules/tables/format";
 import { hasVariants, isOrderable } from "@/modules/storefront/product";
 import type { MenuProduct, PublicMenu } from "@/modules/storefront/schemas";
+import { FilterChip } from "@/components/ui/filter-chip";
 
 type MenuPickerProps = {
   menu: PublicMenu | null;
@@ -85,9 +86,9 @@ export function MenuPicker({ menu, loading, error, onRetry, onPick, inCart }: Me
         </div>
         {categories.length > 1 ? (
           <div role="group" aria-label="Categorias" className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1">
-            <CategoryChip active={category === "ALL"} onClick={() => setCategory("ALL")} label="Tudo" />
+            <FilterChip active={category === "ALL"} onClick={() => setCategory("ALL")} label="Tudo" />
             {categories.map((c) => (
-              <CategoryChip key={c.id} active={category === c.id} onClick={() => setCategory(c.id)} label={c.name} />
+              <FilterChip key={c.id} active={category === c.id} onClick={() => setCategory(c.id)} label={c.name} />
             ))}
           </div>
         ) : null}
@@ -147,18 +148,3 @@ export function MenuPicker({ menu, loading, error, onRetry, onPick, inCart }: Me
   );
 }
 
-function CategoryChip({ active, label, onClick }: { active: boolean; label: string; onClick: () => void }) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      aria-pressed={active}
-      className={cn(
-        "inline-flex h-10 shrink-0 items-center rounded-full border px-4 text-sm font-medium transition-colors",
-        active ? "border-accent bg-accent-soft text-accent-soft-fg" : "border-line bg-surface text-fg hover:bg-surface-2",
-      )}
-    >
-      {label}
-    </button>
-  );
-}

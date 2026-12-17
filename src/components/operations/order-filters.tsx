@@ -85,7 +85,7 @@ export function OrderFiltersBar({ filters, onChange, open, onToggle }: OrderFilt
                 aria-pressed={active}
                 onClick={() => onChange({ fulfillment: type })}
                 className={cn(
-                  "h-9 flex-1 rounded-[0.45rem] px-3 text-sm font-medium whitespace-nowrap transition-colors",
+                  "h-9 pointer-coarse:h-11 flex-1 rounded-[0.45rem] px-3 text-sm font-medium whitespace-nowrap transition-colors",
                   active ? "bg-accent text-accent-fg shadow-card" : "text-fg hover:bg-surface",
                 )}
               >

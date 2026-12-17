@@ -40,7 +40,7 @@ export function UserMenu({ name, email, caption }: UserMenuProps) {
         aria-controls={menuId}
         aria-haspopup="true"
         aria-label={`Conta de ${display}`}
-        className="flex h-10 items-center gap-2 rounded-control pr-1 pl-1 transition-colors hover:bg-surface-2 sm:pr-3"
+        className="flex h-10 pointer-coarse:h-11 items-center gap-2 rounded-control pr-1 pl-1 transition-colors hover:bg-surface-2 sm:pr-3"
       >
         <span
           aria-hidden="true"
@@ -72,7 +72,7 @@ export function UserMenu({ name, email, caption }: UserMenuProps) {
           href="/conta/seguranca"
           prefetch={false}
           onClick={() => setOpen(false)}
-          className="flex h-10 w-full items-center gap-2 rounded-control px-3 text-sm font-medium text-fg transition-colors hover:bg-surface-2"
+          className="flex h-10 pointer-coarse:h-11 w-full items-center gap-2 rounded-control px-3 text-sm font-medium text-fg transition-colors hover:bg-surface-2"
         >
           <ShieldCheck aria-hidden="true" className="size-4" />
           Segurança da conta
@@ -83,7 +83,7 @@ export function UserMenu({ name, email, caption }: UserMenuProps) {
             setOpen(false);
             setConfirming(true);
           }}
-          className="flex h-10 w-full items-center gap-2 rounded-control px-3 text-sm font-medium text-fg transition-colors hover:bg-surface-2"
+          className="flex h-10 pointer-coarse:h-11 w-full items-center gap-2 rounded-control px-3 text-sm font-medium text-fg transition-colors hover:bg-surface-2"
         >
           <LogOut aria-hidden="true" className="size-4" />
           Encerrar sessão
