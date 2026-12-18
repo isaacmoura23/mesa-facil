@@ -33,7 +33,17 @@ function twoColumn(left: string, right: string, cols: number): string {
 }
 
 /** Monta o documento (comanda de preparo, recibo ou comanda completa) em ESC/POS pronto para a saída USB. */
-export function buildTicketBytes(payload: PrintPayload, width: PaperWidth, copyNumber = 1): Uint8Array {
+export type TicketOptions = {
+  /** Pedido feito pelo cardápio digital: a comanda ganha o destaque "PEDIDO DO SITE". */
+  fromSite?: boolean;
+};
+
+export function buildTicketBytes(
+  payload: PrintPayload,
+  width: PaperWidth,
+  copyNumber = 1,
+  options: TicketOptions = {},
+): Uint8Array {
   const cols = COLUMNS[width];
   const full = payload.document_type === "ORDER_FULL";
   const receipt = payload.document_type === "ORDER_RECEIPT" || full;
@@ -43,6 +53,12 @@ export function buildTicketBytes(payload: PrintPayload, width: PaperWidth, copyN
 
   doc.align("center").bold(true).doubleHeight(true).line(payload.restaurant_name).doubleHeight(false);
   doc.line(DOCUMENT_LABELS[payload.document_type]);
+  if (options.fromSite) {
+    doc.line("=".repeat(cols));
+    doc.doubleHeight(true).line("PEDIDO DO SITE").doubleHeight(false);
+    doc.line("(CARDAPIO DIGITAL)");
+    doc.line("=".repeat(cols));
+  }
   if (copyNumber > 1) doc.line(`${copyNumber}a VIA (REIMPRESSAO)`);
   doc.bold(false).align("left").line(rule);
 

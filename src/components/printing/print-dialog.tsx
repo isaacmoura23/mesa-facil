@@ -59,6 +59,7 @@ export function PrintDialog({ order, documentTypes, onClose }: PrintDialogProps)
   const [warning, setWarning] = useState<string | null>(null);
   const [sent, setSent] = useState(() => dispatchCount(order.id));
   const printedJobRef = useRef<string | null>(null);
+  const fromSite = order.source === "PUBLIC_WEB";
   const [method, setMethod] = useState<"browser" | "usb">("browser");
   const [usbSupported, setUsbSupported] = useState(false);
   const [usbPaired, setUsbPaired] = useState(false);
@@ -121,7 +122,7 @@ export function PrintDialog({ order, documentTypes, onClose }: PrintDialogProps)
       const copy = sent + 1;
       setJob({ id: result.job_id, payload: result.payload, copy });
       setPhase("printing");
-      const bytes = buildTicketBytes(result.payload, width, copy);
+      const bytes = buildTicketBytes(result.payload, width, copy, { fromSite });
       await printRawToUsb(bytes);
       await markPrintJob(supabase, result.job_id, "DISPATCHED");
       setSent(recordDispatch(order.id));
@@ -251,7 +252,7 @@ export function PrintDialog({ order, documentTypes, onClose }: PrintDialogProps)
           {job ? (
             <section aria-label="Prévia do documento" className="overflow-x-auto rounded-control border border-line bg-surface-2 p-3">
               <div className="mx-auto w-fit shadow-card">
-                <PrintDocument payload={job.payload} width={width} copyNumber={job.copy} />
+                <PrintDocument payload={job.payload} width={width} copyNumber={job.copy} fromSite={fromSite} />
               </div>
             </section>
           ) : null}
@@ -307,7 +308,7 @@ export function PrintDialog({ order, documentTypes, onClose }: PrintDialogProps)
 
       {job ? (
         <div className="tp-print-only" aria-hidden="true">
-          <PrintDocument payload={job.payload} width={width} copyNumber={job.copy} />
+          <PrintDocument payload={job.payload} width={width} copyNumber={job.copy} fromSite={fromSite} />
         </div>
       ) : null}
     </>

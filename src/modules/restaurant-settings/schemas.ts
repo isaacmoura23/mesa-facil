@@ -48,6 +48,7 @@ function intField(label: string, min: number, max: number, unit: string) {
 }
 
 export const acceptsOrdersSchema = z.object({ acceptsOrders: z.boolean() });
+export const autoPrintSchema = z.object({ autoPrintWebOrders: z.boolean() });
 
 export const rulesSchema = z.object({
   fulfillmentTypes: z

@@ -29,6 +29,8 @@ import { OrderDetailDrawer } from "./order-detail-drawer";
 import { OrderFiltersBar } from "./order-filters";
 import { ReasonDialog } from "./reason-dialog";
 import { SoundControls } from "./sound-controls";
+import { AutoPrintStatus } from "./auto-print-status";
+import { useAutoPrint } from "@/modules/printing/use-auto-print";
 
 type TabKey = "ACTIVE" | OrderStatus;
 
@@ -42,6 +44,8 @@ type OrdersBoardProps = {
   restaurantId: string;
   restaurantName: string;
   permissions: OperationsPermissions;
+  /** Impressão automática dos pedidos do site (Configurações). Lida no servidor. */
+  autoPrintWebOrders?: boolean;
 };
 
 function normalize(text: string): string {
@@ -71,7 +75,7 @@ function sortOrders(list: OperationsOrder[], active: boolean): OperationsOrder[]
   );
 }
 
-export function OrdersBoard({ restaurantId, restaurantName, permissions }: OrdersBoardProps) {
+export function OrdersBoard({ restaurantId, restaurantName, permissions, autoPrintWebOrders = false }: OrdersBoardProps) {
   const [filters, setFilters] = useState<OrderFilters>(DEFAULT_FILTERS);
   const [tab, setTab] = useState<TabKey>("ACTIVE");
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -97,13 +101,20 @@ export function OrdersBoard({ restaurantId, restaurantName, permissions }: Order
   );
   const alerts = useAlertSound(waitingIds);
   const { notify, dismiss, dismissAll } = alerts;
+  const autoPrint = useAutoPrint({
+    enabled: autoPrintWebOrders,
+    canPrint: permissions.print,
+    canRecordPayments: permissions.recordPayments,
+  });
+  const { handleArrival: autoPrintArrival } = autoPrint;
 
   useEffect(() => {
     arrivalRef.current = (order) => {
       notify(order.id);
       setAnnouncement(`Novo pedido número ${order.order_number}`);
+      autoPrintArrival(order);
     };
-  }, [notify]);
+  }, [notify, autoPrintArrival]);
 
   const actions = useOrderActions({
     feed,
@@ -315,6 +326,8 @@ export function OrdersBoard({ restaurantId, restaurantName, permissions }: Order
           );
         })}
       </div>
+
+      <AutoPrintStatus state={autoPrint.state} onPair={() => void autoPrint.pair()} onDismiss={autoPrint.dismiss} />
 
       <SoundControls
         prefs={alerts.prefs}

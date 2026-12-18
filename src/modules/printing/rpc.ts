@@ -34,6 +34,17 @@ export async function markPrintJob(
   if (error) throw new Error(parsePrintError(error));
 }
 
+/**
+ * Reserva a impressão automática de um pedido do site. `true` só para quem reservou primeiro
+ * (os outros computadores abertos e recargas de página recebem `false`); também `false` se a
+ * opção estiver desligada ou o pedido não for do site.
+ */
+export async function claimAutoPrint(supabase: AppSupabaseClient, orderId: string): Promise<boolean> {
+  const { data, error } = await supabase.rpc("claim_auto_print", { p_order: orderId });
+  if (error) throw new Error(parsePrintError(error));
+  return data === true;
+}
+
 /** Conta parcial/final da comanda. Cada chamada cria um novo pedido de impressão (reimpressão = novo job). */
 export async function requestTabPrint(
   supabase: AppSupabaseClient,
