@@ -71,7 +71,7 @@ export function PeriodFilter({ basePath, preset, fromDate, toDate, summary, fell
   };
 
   const chip =
-    "inline-flex h-9 items-center rounded-control border px-3 text-sm font-medium transition-colors select-none";
+    "inline-flex h-9 pointer-coarse:h-11 items-center rounded-control border px-3 text-sm font-medium transition-colors select-none";
 
   return (
     <section aria-label="Período" className="mb-6 rounded-card border border-line bg-surface p-4 shadow-card">

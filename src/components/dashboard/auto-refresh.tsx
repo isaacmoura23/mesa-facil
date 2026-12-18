@@ -56,7 +56,7 @@ export function AutoRefresh({ generatedAt, timeLabel }: { generatedAt: string; t
           startTransition(() => router.refresh());
         }}
         disabled={pending}
-        className="inline-flex h-7 items-center gap-1.5 rounded-control px-2 font-medium text-fg hover:bg-surface-2 disabled:opacity-60"
+        className="inline-flex h-7 pointer-coarse:h-11 items-center gap-1.5 rounded-control px-2 font-medium text-fg hover:bg-surface-2 disabled:opacity-55"
       >
         <RefreshCw aria-hidden="true" className={pending ? "size-3.5 animate-spin motion-reduce:animate-none" : "size-3.5"} />
         Atualizar

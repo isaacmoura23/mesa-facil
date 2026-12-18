@@ -15,7 +15,7 @@ type ReorderButtonsProps = {
 };
 
 const buttonClass =
-  "inline-flex size-10 items-center justify-center rounded-control text-muted transition-colors hover:bg-surface-2 hover:text-fg disabled:pointer-events-none disabled:opacity-35 sm:size-9";
+  "inline-flex size-11 items-center justify-center rounded-control text-muted transition-colors hover:bg-surface-2 hover:text-fg disabled:pointer-events-none disabled:opacity-55 pointer-fine:size-9";
 
 export function ReorderButtons({ name, canMoveUp, canMoveDown, disabled, onMove, className }: ReorderButtonsProps) {
   return (

@@ -245,7 +245,7 @@ export function CounterSaleView({ slug, restaurantId }: CounterSaleViewProps) {
           <button
             type="button"
             onClick={() => setShowCart(false)}
-            className="inline-flex h-10 items-center rounded-control px-2 text-sm font-medium text-muted hover:text-fg lg:hidden"
+            className="inline-flex h-10 pointer-coarse:h-11 items-center rounded-control px-2 text-sm font-medium text-muted hover:text-fg lg:hidden"
           >
             Voltar aos produtos
           </button>
@@ -289,7 +289,7 @@ export function CounterSaleView({ slug, restaurantId }: CounterSaleViewProps) {
                         setCart((current) => removeLine(current, line.id));
                       }}
                       aria-label={`Remover ${line.snapshot.name} do pedido`}
-                      className="flex size-10 items-center justify-center rounded-control text-muted hover:bg-danger-soft hover:text-danger-soft-fg"
+                      className="flex size-10 pointer-coarse:size-11 items-center justify-center rounded-control text-muted hover:bg-danger-soft hover:text-danger-soft-fg"
                     >
                       <Trash2 aria-hidden="true" className="size-4" />
                     </button>

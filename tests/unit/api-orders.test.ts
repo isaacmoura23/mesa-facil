@@ -42,10 +42,11 @@ const tracked = (): TrackResult => ({
   },
 });
 
-function setup(opts: { submit?: OrdersDeps["submit"]; track?: OrdersDeps["track"]; allowed?: boolean; noOrders?: boolean } = {}) {
+function setup(opts: { submit?: OrdersDeps["submit"]; track?: OrdersDeps["track"]; cancel?: OrdersDeps["cancel"]; allowed?: boolean; noOrders?: boolean } = {}) {
   const finish = vi.fn();
   const submit = vi.fn(opts.submit ?? (async () => created()));
   const track = vi.fn(opts.track ?? (async () => tracked()));
+  const cancel = vi.fn(opts.cancel ?? (async () => ({ status: "ok" as const })));
   const beginAttempt = vi.fn((_ip: string, _slug: string) => (opts.allowed === false ? ({ allowed: false as const, retryAfterSeconds: 42 }) : ({ allowed: true as const, finish })));
   const trackLimiter = createRateLimiter({ limit: 3, windowMs: 60_000 });
   const logError = vi.fn();
@@ -58,12 +59,12 @@ function setup(opts: { submit?: OrdersDeps["submit"]; track?: OrdersDeps["track"
       quote: createRateLimiter({ limit: 100, windowMs: 60_000 }),
       global: createRateLimiter({ limit: 1000, windowMs: 60_000 }),
     },
-    ...(opts.noOrders ? {} : { orders: { submit, track, beginAttempt, trackLimiter } }),
+    ...(opts.noOrders ? {} : { orders: { submit, track, cancel, beginAttempt, trackLimiter } }),
     isDev: () => false,
     imageUrl: () => null,
     logError,
   };
-  return { api: createPublicApi(deps), submit, track, beginAttempt, finish, trackLimiter, logError, deps };
+  return { api: createPublicApi(deps), submit, track, cancel, beginAttempt, finish, trackLimiter, logError, deps };
 }
 
 const body = (over: Record<string, unknown> = {}) => ({
@@ -306,6 +307,49 @@ describe("GET orders/{publicCode}", () => {
     expect(track).toHaveBeenCalledTimes(2);
     // outro IP continua livre
     expect((await api.trackOrder(getReq("ABCDEFGH23456789", { "x-forwarded-for": "198.18.5.6" }), "demo-a", "ABCDEFGH23456789")).status).toBe(200);
+  });
+});
+
+const cancelReq = (code: string, headers: Record<string, string> = {}, slug = "demo-a", json?: unknown) =>
+  new Request(`${BASE}/${slug}/orders/${code}/cancel`, {
+    method: "POST",
+    headers: json === undefined ? headers : { "content-type": "application/json", ...headers },
+    body: json === undefined ? undefined : JSON.stringify(json),
+  });
+
+describe("POST orders/{publicCode}/cancel", () => {
+  it("ok => 200 {data:{cancelled:true}}, no-store; serviço recebe slug e código já aparados", async () => {
+    const { api, cancel } = setup();
+    const res = await api.cancelOrder(cancelReq("ABCDEFGH23456789"), "demo-a", " ABCDEFGH23456789 ");
+    expect(res.status).toBe(200);
+    expect(res.headers.get("cache-control")).toBe("no-store");
+    expect(await res.json()).toEqual({ data: { cancelled: true } });
+    expect(cancel).toHaveBeenCalledWith("demo-a", "ABCDEFGH23456789", undefined);
+  });
+  it("corpo opcional {reason} é repassado ao serviço", async () => {
+    const { api, cancel } = setup();
+    await api.cancelOrder(cancelReq("ABCDEFGH23456789", {}, "demo-a", { reason: "Mudei de ideia" }), "demo-a", "ABCDEFGH23456789");
+    expect(cancel).toHaveBeenCalledWith("demo-a", "ABCDEFGH23456789", "Mudei de ideia");
+  });
+  it("código malformado => 404 order_not_found SEM consultar o serviço", async () => {
+    const { api, cancel } = setup();
+    const res = await api.cancelOrder(cancelReq("X"), "demo-a", "a b");
+    expect(res.status).toBe(404);
+    expect((await res.json()).error.code).toBe("order_not_found");
+    expect(cancel).not.toHaveBeenCalled();
+  });
+  it("too_late => 409 order_too_late_to_cancel; not_found => 404; error/exceção => 500 sem texto interno", async () => {
+    const late = setup({ cancel: async () => ({ status: "too_late" }) });
+    const r409 = await late.api.cancelOrder(cancelReq("ABCDEFGH23456789"), "demo-a", "ABCDEFGH23456789");
+    expect([r409.status, (await r409.json()).error.code]).toEqual([409, "order_too_late_to_cancel"]);
+    const nf = setup({ cancel: async () => ({ status: "not_found" }) });
+    const r404 = await nf.api.cancelOrder(cancelReq("ABCDEFGH23456789"), "demo-a", "ABCDEFGH23456789");
+    expect([r404.status, (await r404.json()).error.code]).toEqual([404, "order_not_found"]);
+    const boom = setup({ cancel: async () => { throw new Error("connection refused 127.0.0.1:54321"); } });
+    const rb = await boom.api.cancelOrder(cancelReq("ABCDEFGH23456789"), "demo-a", "ABCDEFGH23456789");
+    expect(rb.status).toBe(500);
+    expect(await rb.text()).not.toMatch(/127\.0\.0\.1|connection refused/);
+    expect(boom.logError).toHaveBeenCalled();
   });
 });
 

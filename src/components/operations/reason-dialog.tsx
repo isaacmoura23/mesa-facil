@@ -81,7 +81,7 @@ function ReasonForm({
             key={suggestion}
             type="button"
             onClick={() => setReason(suggestion)}
-            className="h-10 rounded-full border border-line-strong bg-surface px-4 text-sm font-medium text-fg hover:bg-surface-2"
+            className="h-10 pointer-coarse:h-11 rounded-full border border-line-strong bg-surface px-4 text-sm font-medium text-fg hover:bg-surface-2"
           >
             {suggestion}
           </button>

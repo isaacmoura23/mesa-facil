@@ -22,7 +22,7 @@ export function ReportPicker({ slug, filters }: { slug: string; filters: ReportF
                 href={`/app/${slug}/relatorios?${reportQuery(filters, { report: key })}`}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "inline-flex h-10 items-center rounded-control border px-3 text-sm font-medium whitespace-nowrap transition-colors",
+                  "inline-flex h-10 pointer-coarse:h-11 items-center rounded-control border px-3 text-sm font-medium whitespace-nowrap transition-colors",
                   active
                     ? "border-accent bg-accent-soft text-accent-soft-fg"
                     : "border-line bg-surface text-fg hover:bg-surface-2",

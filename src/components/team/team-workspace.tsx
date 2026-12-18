@@ -62,7 +62,7 @@ export function TeamWorkspace({ slug, restaurantName, members, currentUserId, in
               onClick={() => setTab(item.key)}
               onKeyDown={(event) => onKeyDown(event, index)}
               className={cn(
-                "flex min-h-10 items-center justify-center gap-1.5 rounded-[calc(var(--radius-control)-2px)] px-3 text-sm font-medium transition-colors",
+                "flex min-h-10 pointer-coarse:min-h-11 items-center justify-center gap-1.5 rounded-[calc(var(--radius-control)-2px)] px-3 text-sm font-medium transition-colors",
                 selected ? "bg-surface text-fg shadow-card" : "text-muted hover:text-fg",
               )}
             >

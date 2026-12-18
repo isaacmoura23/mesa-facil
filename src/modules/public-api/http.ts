@@ -31,6 +31,7 @@ const DEFAULT_MESSAGES: Record<ApiErrorCode, string> = {
   restaurant_not_found: "Restaurante não encontrado.",
   order_not_found: "Pedido não encontrado.",
   order_rejected: "O pedido não pôde ser aceito.",
+  order_too_late_to_cancel: "Não é mais possível cancelar: o restaurante já começou a preparar o pedido.",
   idempotency_conflict: "Esta chave de idempotência já foi usada com outro conteúdo.",
   origin_not_allowed: "Origem não autorizada para este restaurante.",
   payload_too_large: "Corpo da requisição grande demais (máximo 64 KB).",

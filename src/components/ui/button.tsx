@@ -2,7 +2,15 @@ import type { ButtonHTMLAttributes } from "react";
 import { cn } from "@/lib/utils/cn";
 import { Spinner } from "./spinner";
 
-export type ButtonVariant = "primary" | "secondary" | "ghost" | "danger";
+/**
+ * Hierarquia de botões:
+ * - primary (padrão): a ação principal da tela ou do diálogo; no máximo uma por área.
+ * - secondary: ações de apoio e "Fechar"/"Voltar".
+ * - ghost: ações discretas em linhas e barras de ferramentas.
+ * - danger: só o botão que confirma uma ação destrutiva (vermelho cheio).
+ * - dangerGhost: ação destrutiva solta numa linha ("Remover", "Revogar", "Estornar").
+ */
+export type ButtonVariant = "primary" | "secondary" | "ghost" | "danger" | "dangerGhost";
 export type ButtonSize = "sm" | "md" | "lg";
 
 type StyleOptions = {
@@ -21,10 +29,11 @@ const variants: Record<ButtonVariant, string> = {
     "border border-line-strong bg-surface text-fg hover:bg-surface-2",
   ghost: "text-fg hover:bg-surface-2",
   danger: "bg-danger text-danger-fg hover:bg-danger-hover",
+  dangerGhost: "text-danger hover:bg-danger-soft",
 };
 
 const sizes: Record<ButtonSize, string> = {
-  sm: "h-9 px-3 text-sm",
+  sm: "h-9 px-3 text-sm pointer-coarse:h-11",
   md: "h-11 px-4 text-sm",
   lg: "h-12 px-6 text-base",
 };

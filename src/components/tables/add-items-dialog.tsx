@@ -141,7 +141,7 @@ export function AddItemsDialog({ open, slug, destination, sending, onClose, onSe
             <button
               type="button"
               onClick={() => setShowCart(false)}
-              className="-ml-2 inline-flex h-10 items-center rounded-control px-2 text-sm font-medium text-muted hover:text-fg"
+              className="-ml-2 inline-flex h-10 pointer-coarse:h-11 items-center rounded-control px-2 text-sm font-medium text-muted hover:text-fg"
             >
               Voltar ao cardápio
             </button>

@@ -181,7 +181,7 @@ export function EstablishmentForm({ slug, restaurantId, status, establishment }:
                   {hasLogo ? "Trocar logo" : "Escolher logo"}
                 </Button>
                 {hasLogo ? (
-                  <Button variant="ghost" size="sm" disabled={pending || uploading} onClick={clearLogo}>
+                  <Button variant="dangerGhost" size="sm" disabled={pending || uploading} onClick={clearLogo}>
                     <Trash2 aria-hidden="true" className="size-4" />
                     Remover
                   </Button>

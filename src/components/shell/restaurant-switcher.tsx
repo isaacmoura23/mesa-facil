@@ -52,7 +52,7 @@ export function RestaurantSwitcher({
         aria-expanded={open}
         aria-controls={menuId}
         aria-label={`Restaurante atual: ${currentName}. Trocar de restaurante`}
-        className="flex h-10 max-w-full items-center gap-2 rounded-control px-2 transition-colors hover:bg-surface-2"
+        className="flex h-10 pointer-coarse:h-11 max-w-full items-center gap-2 rounded-control px-2 transition-colors hover:bg-surface-2"
       >
         {label}
         <ChevronsUpDown aria-hidden="true" className="size-4 shrink-0 text-muted" />
@@ -76,7 +76,7 @@ export function RestaurantSwitcher({
                   href={item.href}
                   onClick={close}
                   aria-current={current ? "true" : undefined}
-                  className="flex min-h-10 items-center gap-2 rounded-control px-3 py-2 text-sm text-fg transition-colors hover:bg-surface-2"
+                  className="flex min-h-10 pointer-coarse:min-h-11 items-center gap-2 rounded-control px-3 py-2 text-sm text-fg transition-colors hover:bg-surface-2"
                 >
                   <span className="min-w-0 flex-1 truncate font-medium">{item.name}</span>
                   {item.pending ? <Badge tone="warning">Aguardando</Badge> : null}

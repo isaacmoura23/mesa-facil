@@ -128,6 +128,11 @@ export const PUBLIC_CODE_PATTERN = /^[A-Za-z0-9-]{3,40}$/;
 export const isPublicCode = (value: unknown): value is string =>
   typeof value === "string" && PUBLIC_CODE_PATTERN.test(value);
 
+/** Corpo opcional de POST .../orders/{publicCode}/cancel. */
+export const cancelOrderBodySchema = z.object({
+  reason: z.string().trim().max(500).optional(),
+});
+
 // ---------------------------------------------------------------------------
 // Saída
 // ---------------------------------------------------------------------------
