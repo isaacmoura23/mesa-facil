@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ExternalLink } from "lucide-react";
 import { AcceptsOrdersCard } from "@/components/restaurant-settings/accepts-orders-card";
+import { AutoPrintCard } from "@/components/restaurant-settings/auto-print-card";
 import { ConfirmDataCard } from "@/components/restaurant-settings/confirm-data-card";
 import { CustomerPreview } from "@/components/restaurant-settings/customer-preview";
 import { ExceptionsManager } from "@/components/restaurant-settings/exceptions-manager";
@@ -101,6 +102,10 @@ export default async function Page({ params }: PageProps<"/app/[slug]/configurac
         ) : (
           <LoadError title="Não foi possível carregar o funcionamento" />
         )}
+
+        {data.settings ? (
+          <AutoPrintCard slug={restaurant.slug} autoPrintWebOrders={data.settings.auto_print_web_orders} />
+        ) : null}
 
         {data.settings ? (
           <RulesForm slug={restaurant.slug} settings={data.settings} />

@@ -8,6 +8,8 @@ type PrintDocumentProps = {
   width: PaperWidth;
   /** 1 = original; 2+ = reimpressão (aparece como "2ª via" no papel). */
   copyNumber?: number;
+  /** Pedido do cardápio digital: mostra o destaque "PEDIDO DO SITE" no topo. */
+  fromSite?: boolean;
 };
 
 function Rule() {
@@ -45,7 +47,7 @@ export function ItemLine({ item, receipt }: { item: PrintItem; receipt: boolean 
  * Documento térmico (comanda de preparo ou recibo do pedido). Todo texto vem do
  * payload montado no servidor e é escapado pelo React. A comanda nunca mostra preços.
  */
-export function PrintDocument({ payload, width, copyNumber = 1 }: PrintDocumentProps) {
+export function PrintDocument({ payload, width, copyNumber = 1, fromSite = false }: PrintDocumentProps) {
   const full = payload.document_type === "ORDER_FULL";
   // Recibo e comanda completa mostram preços e dados do cliente; a comanda de preparo nunca.
   const receipt = payload.document_type === "ORDER_RECEIPT" || full;
@@ -75,6 +77,13 @@ export function PrintDocument({ payload, width, copyNumber = 1 }: PrintDocumentP
       <header className="tp-center">
         <p className="tp-restaurant">{payload.restaurant_name}</p>
         <p className="tp-doc">{DOCUMENT_LABELS[payload.document_type]}</p>
+        {fromSite ? (
+          <p className="tp-banner">
+            PEDIDO DO SITE
+            <br />
+            (CARDÁPIO DIGITAL)
+          </p>
+        ) : null}
         {copyNumber > 1 ? <p className="tp-copy">{copyNumber}ª VIA (REIMPRESSÃO)</p> : null}
       </header>
       <Rule />

@@ -28,7 +28,7 @@ export async function getSettingsPageData(args: {
     supabase
       .from("restaurant_settings")
       .select(
-        "accepts_orders, prep_time_minutes, min_order_cents, enabled_fulfillment_types, pickup_instructions, single_tab_per_table",
+        "accepts_orders, prep_time_minutes, min_order_cents, enabled_fulfillment_types, pickup_instructions, single_tab_per_table, auto_print_web_orders",
       )
       .eq("restaurant_id", restaurantId)
       .maybeSingle(),
@@ -76,6 +76,7 @@ export async function getSettingsPageData(args: {
               enabled_fulfillment_types: ["DELIVERY", "PICKUP"],
               pickup_instructions: null,
               single_tab_per_table: true,
+              auto_print_web_orders: false,
             }
           : settingsParsed?.success
             ? settingsParsed.data

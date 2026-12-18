@@ -4,10 +4,14 @@ import type { PaperWidth } from "@/modules/printing/types";
  * CSS do documento térmico e do `@media print`. Texto estático (nada vindo do
  * usuário entra aqui). No papel só sai o conteúdo de `.tp-print-only`: o resto
  * do app (navegação, botões, drawers, o diálogo de impressão) é ocultado.
+ *
+ * `@page size`: "<largura>mm auto" é CSS inválido (auto só vale sozinho), o Chrome ignora a regra
+ * e o papel cai no padrão do driver (Letter/A4). Por isso a altura é um valor fixo e longo; impressora
+ * térmica de rolo corta no fim do conteúdo, e comanda maior que isso continua na página seguinte.
  */
 function css(width: PaperWidth): string {
   return `
-@page { size: ${width}mm auto; margin: 0; }
+@page { size: ${width}mm 297mm; margin: 0; }
 .tp-print-only { display: none; }
 .tp-sheet {
   box-sizing: border-box; background: #fff; color: #000; text-align: left;

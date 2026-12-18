@@ -4,6 +4,7 @@ import { z } from "zod";
 import { localDateIn, intervalKey, type WeekHours } from "./hours";
 import {
   acceptsOrdersSchema,
+  autoPrintSchema,
   exceptionSchema,
   fieldErrorsOf,
   idOnlySchema,
@@ -65,6 +66,24 @@ export async function saveAcceptsOrdersAction(slug: string, input: { acceptsOrde
     ok: true,
     message: parsed.data.acceptsOrders ? "Pedidos online reabertos." : "Pedidos online pausados.",
     warning: LIVE_CHANGE_WARNING,
+  };
+}
+
+export async function saveAutoPrintAction(slug: string, input: { autoPrintWebOrders: boolean }): Promise<ActionResult> {
+  const auth = await authorize(slug);
+  if (!auth.ok) return auth.result;
+  const parsed = autoPrintSchema.safeParse(input);
+  if (!parsed.success) return invalid(parsed.error);
+
+  const problem = await writeSettings(auth.ctx, { auto_print_web_orders: parsed.data.autoPrintWebOrders });
+  if (problem) return problem;
+
+  revalidateSettings(auth.ctx);
+  return {
+    ok: true,
+    message: parsed.data.autoPrintWebOrders
+      ? "Impressão automática dos pedidos do site ligada."
+      : "Impressão automática dos pedidos do site desligada.",
   };
 }
 

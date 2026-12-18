@@ -18,6 +18,7 @@ export const settingsRowSchema = z.object({
   enabled_fulfillment_types: z.array(z.enum(FULFILLMENT_TYPES)),
   pickup_instructions: z.string().nullable(),
   single_tab_per_table: z.boolean(),
+  auto_print_web_orders: z.boolean(),
 });
 export type SettingsRow = z.infer<typeof settingsRowSchema>;
 
