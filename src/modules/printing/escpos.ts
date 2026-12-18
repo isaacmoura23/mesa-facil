@@ -29,6 +29,12 @@ function encodeCp850(text: string): number[] {
   const bytes: number[] = [];
   for (const char of text) {
     const code = char.codePointAt(0) ?? 0;
+    // Espaço sem quebra (U+00A0, usado por Intl entre "R$" e o valor) e espaços finos viram espaço comum;
+    // fora do CP850 eles saíam como "?" no papel ("R$?27,00").
+    if (code === 0xa0 || code === 0x202f || code === 0x2007 || code === 0x2009) {
+      bytes.push(0x20);
+      continue;
+    }
     if (code < 128) {
       bytes.push(code);
       continue;

@@ -82,3 +82,11 @@ describe("buildTicketBytes", () => {
     expect(text).toContain("2a VIA (REIMPRESSAO)");
   });
 });
+
+describe("espaços especiais no ESC/POS", () => {
+  it("converte espaço sem quebra (R$\u00a027,00 do Intl) em espaço comum, sem '?'", () => {
+    const bytes = new EscPosBuilder().text("R$\u00a027,00\u202fx").build();
+    expect(Array.from(bytes)).toEqual(Array.from(Buffer.from("R$ 27,00 x", "latin1")));
+    expect(Array.from(bytes)).not.toContain(0x3f);
+  });
+});
